@@ -2,11 +2,13 @@ import { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import type { ResolvedRenderTier } from '@staffora/shared';
+import { ParticleSystem } from '@/features/spatial/components3d/ParticleSystem';
 import { useSpatialStore } from '@/features/spatial/hooks/useSpatialStore';
 import { SpatialHorizonGrid } from '@/features/spatial/objects/SpatialHorizonGrid';
 import { SpatialEnvironmentRig } from '@/features/spatial/scenes/SpatialEnvironmentRig';
 import { useWorkforceStore } from '@/stores/workforceStore';
 import { UniverseCameraRig } from '../controls/UniverseCameraRig';
+import { ArticulatedWorkforceAvatars } from '../objects/ArticulatedWorkforceAvatars';
 import { CentralOrgHub } from '../objects/CentralOrgHub';
 import { DepartmentZones3D } from '../objects/DepartmentZones3D';
 import { InstancedWorkforceAvatars } from '../objects/InstancedWorkforceAvatars';
@@ -71,6 +73,9 @@ export function WorkforceUniverseScene({
   };
 
   const showFloatingLabels = resolvedTier !== 'LOW';
+  // Automatic hybrid LOD: Full articulated executive humanoid avatars for live enterprise orgs (<= 80),
+  // pooled InstancedMesh for 600-1,200 employee stress benchmarks!
+  const useArticulatedHumanoids = layout.employees.length <= 80 && resolvedTier !== 'LOW';
 
   return (
     <>
@@ -88,7 +93,6 @@ export function WorkforceUniverseScene({
 
       <UniverseCameraRig layout={layout} />
 
-      {/* Ground click clears selection cleanly */}
       <mesh
         visible={false}
         position={[0, -0.1, 0]}
@@ -101,6 +105,10 @@ export function WorkforceUniverseScene({
 
       <SpatialHorizonGrid reducedMotion={reducedMotion} />
 
+      {resolvedTier !== 'LOW' && (
+        <ParticleSystem count={110} radius={32} height={16} color="#4ADFFF" reducedMotion={reducedMotion} />
+      )}
+
       <CentralOrgHub departments={layout.departments} reducedMotion={reducedMotion} />
 
       <DepartmentZones3D
@@ -110,12 +118,21 @@ export function WorkforceUniverseScene({
         showLabels={showFloatingLabels}
       />
 
-      <InstancedWorkforceAvatars
-        employees={layout.employees}
-        departmentMap={layout.departmentMap}
-        teamMap={layout.teamMap}
-        reducedMotion={reducedMotion}
-      />
+      {useArticulatedHumanoids ? (
+        <ArticulatedWorkforceAvatars
+          employees={layout.employees}
+          departmentMap={layout.departmentMap}
+          teamMap={layout.teamMap}
+          reducedMotion={reducedMotion}
+        />
+      ) : (
+        <InstancedWorkforceAvatars
+          employees={layout.employees}
+          departmentMap={layout.departmentMap}
+          teamMap={layout.teamMap}
+          reducedMotion={reducedMotion}
+        />
+      )}
 
       <ProjectConstellation3D
         projects={layout.projects}

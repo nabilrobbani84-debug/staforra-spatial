@@ -15,7 +15,7 @@ export function AppShell() {
   const currentNav = findNavByPath(location.pathname);
 
   return (
-    <div className="flex min-h-screen w-full bg-[#080D18] text-[#F4F7FC] spatial-grid-backdrop">
+    <div className="flex min-h-screen w-full bg-[#080C15] text-[#F4F7FC] spatial-grid-backdrop">
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col">

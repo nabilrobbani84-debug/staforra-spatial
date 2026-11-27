@@ -72,6 +72,64 @@ interface CapacityPayload {
   }>;
 }
 
+function CircularCapacityGauge({
+  label,
+  valuePct,
+  subtitle,
+  color,
+}: {
+  label: string;
+  valuePct: number;
+  subtitle: string;
+  color: string;
+}) {
+  const radius = 32;
+  const circumference = 2 * Math.PI * radius;
+  const clamped = Math.max(0, Math.min(100, valuePct));
+  const offset = circumference - (clamped / 100) * circumference;
+
+  return (
+    <div className="glass-card rounded-2xl p-4 flex items-center gap-4">
+      <div className="relative h-20 w-20 shrink-0">
+        <svg className="h-20 w-20 -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
+          <circle
+            cx="40"
+            cy="40"
+            r={radius}
+            fill="none"
+            stroke="rgba(255,255,255,0.08)"
+            strokeWidth="6"
+          />
+          <circle
+            cx="40"
+            cy="40"
+            r={radius}
+            fill="none"
+            stroke={color}
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={offset}
+            className="transition-all duration-700"
+          />
+        </svg>
+        <span
+          className="font-mono-tech absolute inset-0 flex items-center justify-center text-sm font-bold"
+          style={{ color }}
+        >
+          {Math.round(valuePct)}%
+        </span>
+      </div>
+      <div className="min-w-0">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+          {label}
+        </p>
+        <p className="mt-1 text-xs text-[#CBD5E8]">{subtitle}</p>
+      </div>
+    </div>
+  );
+}
+
 function heatCellClass(pct: number, band: string): string {
   if (band === 'UNAVAILABLE') return 'bg-[#334155]/60 text-[#94A3B8]';
   if (pct > 100) return 'bg-[#FF647C]/35 text-[#FFB3BF] border border-[#FF647C]/50 font-bold';
@@ -203,6 +261,40 @@ export function CapacityPage() {
         <Skeleton className="h-96 w-full rounded-2xl" />
       ) : (
         <>
+          {/* Animated Circular Capacity Ring Telemetry */}
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+            <CircularCapacityGauge
+              label="Org Committed Load"
+              valuePct={
+                cap.summary.totalWeeklyNetHours > 0
+                  ? (cap.summary.totalWeeklyAllocatedHours / cap.summary.totalWeeklyNetHours) * 100
+                  : 0
+              }
+              subtitle={`${cap.summary.totalWeeklyAllocatedHours}h allocated / ${cap.summary.totalWeeklyNetHours}h net`}
+              color="#8B7CFF"
+            />
+            <CircularCapacityGauge
+              label="Remaining Open Capacity"
+              valuePct={
+                cap.summary.totalWeeklyNetHours > 0
+                  ? (cap.summary.totalWeeklyRemainingHours / cap.summary.totalWeeklyNetHours) * 100
+                  : 0
+              }
+              subtitle={`${cap.summary.totalWeeklyRemainingHours}h weekly bench headroom`}
+              color="#32D6A1"
+            />
+            <CircularCapacityGauge
+              label="Overallocation Risk Share"
+              valuePct={
+                cap.summary.totalEmployees > 0
+                  ? (cap.summary.overallocatedCount / cap.summary.totalEmployees) * 100
+                  : 0
+              }
+              subtitle={`${cap.summary.overallocatedCount} of ${cap.summary.totalEmployees} staff above 100%`}
+              color={cap.summary.overallocatedCount > 0 ? '#FF647C' : '#4ADFFF'}
+            />
+          </div>
+
           {/* Status Distribution Strip */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <DataCard title="Available" accent="cyan">

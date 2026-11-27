@@ -10,31 +10,39 @@
     color: var(--text-primary);
     font-family: var(--font-sans);
     overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 
   * {
     border-color: var(--border-subtle);
   }
 
-  /* Custom refined scrollbars for dark spatial surfaces */
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
   }
 
   ::-webkit-scrollbar-track {
-    background: rgba(8, 11, 20, 0.65);
+    background: rgba(8, 12, 21, 0.72);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(141, 154, 178, 0.22);
+    background: rgba(148, 163, 184, 0.22);
     border-radius: 9999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(120, 103, 255, 0.45);
+    background: rgba(74, 223, 255, 0.42);
     border: 2px solid transparent;
     background-clip: padding-box;
   }
@@ -45,38 +53,39 @@
   }
 }
 
-/* Reusable Enterprise Glass Surface Tiers */
+/* Apple-Minimalist Calibrated Spatial Glass Tiers */
 .glass-panel {
-  background: rgba(16, 22, 38, 0.78);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: linear-gradient(180deg, rgba(19, 30, 48, 0.74) 0%, rgba(13, 20, 34, 0.84) 100%);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
   border: 1px solid var(--border-subtle);
 }
 
 .glass-card {
-  background: linear-gradient(180deg, rgba(24, 34, 56, 0.8) 0%, rgba(16, 22, 38, 0.9) 100%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.048) 0%, rgba(13, 20, 34, 0.9) 100%);
+  backdrop-filter: blur(16px) saturate(125%);
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
 }
 
 .glass-overlay {
-  background: rgba(11, 16, 30, 0.94);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  background: linear-gradient(180deg, rgba(19, 30, 48, 0.95) 0%, rgba(8, 12, 21, 0.97) 100%);
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-overlay);
 }
 
-/* Subtle architectural atmospheric grid backdrop */
+/* Subtle Unreal/Apple Atmospheric Depth Backdrop (clean & readable) */
 .spatial-grid-backdrop {
+  background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(circle at 18% 0%, rgba(120, 103, 255, 0.14), transparent 44%),
-    radial-gradient(circle at 86% 12%, rgba(37, 217, 232, 0.1), transparent 38%),
-    linear-gradient(rgba(148, 163, 204, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 204, 0.045) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    radial-gradient(ellipse 68% 42% at 22% -6%, rgba(74, 223, 255, 0.095), transparent 62%),
+    radial-gradient(ellipse 56% 38% at 84% 4%, rgba(139, 124, 255, 0.11), transparent 58%),
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
 }
 
 .font-mono-tech {
@@ -100,9 +109,9 @@
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(120, 103, 255, 0.12) 50%,
-    rgba(255, 255, 255, 0.04) 75%
+    rgba(255, 255, 255, 0.03) 25%,
+    rgba(74, 223, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.03) 75%
   );
   background-size: 200% 100%;
   animation: spatial-shimmer 1.8s ease-in-out infinite;

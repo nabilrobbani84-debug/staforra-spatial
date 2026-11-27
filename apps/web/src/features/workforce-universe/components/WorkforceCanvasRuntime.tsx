@@ -32,13 +32,14 @@ export default function WorkforceCanvasRuntime({
   return (
     <Canvas
       dpr={tierConfig.dpr}
-      camera={{ position: [0, 29, 44], fov: 44, near: 0.25, far: 300 }}
+      shadows={resolvedTier === 'ULTRA' || resolvedTier === 'HIGH'}
+      camera={{ position: [0, 27, 42], fov: 42, near: 0.25, far: 300 }}
       gl={{
         antialias: tierConfig.antialias,
         powerPreference: 'high-performance',
         alpha: false,
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.08,
+        toneMappingExposure: 1.12,
       }}
       onCreated={({ gl }) => {
         const canvas = gl.domElement;

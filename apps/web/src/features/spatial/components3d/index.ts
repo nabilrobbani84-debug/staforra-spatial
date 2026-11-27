@@ -1,0 +1,10 @@
+export { CapacityRing } from './CapacityRing';
+export { DepartmentCluster } from './DepartmentCluster';
+export { EmployeeAvatar, type AvatarAnimationState, type EmployeeAvatarProps } from './EmployeeAvatar';
+export { EmployeeAvatarShowcase } from './EmployeeAvatarShowcase';
+export { HeadquartersModel } from './HeadquartersModel';
+export { HolographicPanel } from './HolographicPanel';
+export { LandingHeroScene, type HeroHotspot } from './LandingHeroScene';
+export { ParticleSystem } from './ParticleSystem';
+export { ProjectNode } from './ProjectNode';
+export { WorkforceConnection, type ConnectionArcDescriptor } from './WorkforceConnection';

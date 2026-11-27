@@ -5,22 +5,22 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] text-sm font-medium transition-all duration-150 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7867FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080B14] disabled:pointer-events-none disabled:opacity-45 active:scale-[0.985]',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] text-sm font-medium transition-all duration-180 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADFFF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080C15] disabled:pointer-events-none disabled:opacity-45 active:scale-[0.985]',
   {
     variants: {
       variant: {
         primary:
-          'bg-[#7867FF] text-[#F4F6FC] shadow-[0_0_22px_rgba(120,103,255,0.32)] hover:bg-[#8B7DFF] hover:shadow-[0_0_28px_rgba(120,103,255,0.46)] border border-[#9E92FF]/35',
+          'bg-gradient-to-b from-[#9688FF] to-[#7D6DF5] text-[#F4F7FC] shadow-[0_8px_24px_rgba(139,124,255,0.28),inset_0_1px_0_rgba(255,255,255,0.22)] hover:from-[#A598FF] hover:to-[#8B7CFF] hover:shadow-[0_10px_28px_rgba(139,124,255,0.38)] border border-white/15',
         cyan:
-          'bg-[#25D9E8]/15 text-[#7CF0FA] border border-[#25D9E8]/40 hover:bg-[#25D9E8]/24 hover:border-[#25D9E8]/65 hover:shadow-[0_0_20px_rgba(37,217,232,0.25)]',
+          'bg-[#4ADFFF]/14 text-[#8CEBFF] border border-[#4ADFFF]/35 hover:bg-[#4ADFFF]/22 hover:border-[#4ADFFF]/60 hover:shadow-[0_0_20px_rgba(74,223,255,0.22)]',
         secondary:
-          'bg-[#151E30] text-[#F4F6FC] border border-[rgba(148,163,204,0.2)] hover:bg-[#1C2740] hover:border-[rgba(148,163,204,0.35)]',
+          'bg-[#131E30] text-[#F4F7FC] border border-white/10 hover:bg-[#19263C] hover:border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]',
         outline:
-          'bg-transparent text-[#F4F6FC] border border-[rgba(148,163,204,0.24)] hover:bg-[#151E30]/75 hover:border-[#7867FF]/55',
+          'bg-white/[0.025] text-[#F4F7FC] border border-white/12 hover:bg-white/[0.06] hover:border-[#4ADFFF]/45',
         ghost:
-          'bg-transparent text-[#8D9AB2] hover:bg-[#151E30]/70 hover:text-[#F4F6FC]',
+          'bg-transparent text-[#94A3B8] hover:bg-white/[0.05] hover:text-[#F4F7FC]',
         danger:
-          'bg-[#FF5C75]/16 text-[#FF8C9E] border border-[#FF5C75]/40 hover:bg-[#FF5C75]/26 hover:text-[#FFF0F3] hover:border-[#FF5C75]/65',
+          'bg-[#FF647C]/15 text-[#FF99A9] border border-[#FF647C]/35 hover:bg-[#FF647C]/24 hover:text-[#FFF0F3] hover:border-[#FF647C]/60',
       },
       size: {
         sm: 'h-8 px-3 text-xs',

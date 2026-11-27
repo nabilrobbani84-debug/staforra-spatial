@@ -3,17 +3,17 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/cn';
 
 const badgeVariants = cva(
-  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.03em] whitespace-nowrap transition-colors',
+  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-[0.02em] whitespace-nowrap transition-colors',
   {
     variants: {
       variant: {
-        default: 'border-[rgba(148,163,204,0.22)] bg-[#151E30]/90 text-[#CBD5E8]',
-        primary: 'border-[#7867FF]/45 bg-[#7867FF]/16 text-[#BFB6FF]',
-        cyan: 'border-[#25D9E8]/40 bg-[#25D9E8]/14 text-[#7CF0FA]',
-        success: 'border-[#35C98A]/40 bg-[#35C98A]/14 text-[#74E5B4]',
-        warning: 'border-[#FFB84D]/45 bg-[#FFB84D]/14 text-[#FFD085]',
-        danger: 'border-[#FF5C75]/45 bg-[#FF5C75]/16 text-[#FF93A4]',
-        outline: 'border-[rgba(148,163,204,0.28)] bg-transparent text-[#8D9AB2]',
+        default: 'border-white/10 bg-white/[0.05] text-[#CBD5E8]',
+        primary: 'border-[#8B7CFF]/38 bg-[#8B7CFF]/14 text-[#C6BDFF]',
+        cyan: 'border-[#4ADFFF]/35 bg-[#4ADFFF]/12 text-[#8CEBFF]',
+        success: 'border-[#32D6A1]/35 bg-[#32D6A1]/12 text-[#7CEBC5]',
+        warning: 'border-[#FFBF69]/38 bg-[#FFBF69]/12 text-[#FFD9A3]',
+        danger: 'border-[#FF647C]/40 bg-[#FF647C]/14 text-[#FFA1B0]',
+        outline: 'border-white/14 bg-transparent text-[#94A3B8]',
       },
     },
     defaultVariants: {
@@ -35,12 +35,12 @@ export function Badge({ className, variant, dot = false, children, ...props }: B
         <span
           className={cn(
             'h-1.5 w-1.5 rounded-full shrink-0',
-            variant === 'success' && 'bg-[#35C98A]',
-            variant === 'warning' && 'bg-[#FFB84D]',
-            variant === 'danger' && 'bg-[#FF5C75]',
-            variant === 'cyan' && 'bg-[#25D9E8]',
-            variant === 'primary' && 'bg-[#7867FF]',
-            (!variant || variant === 'default' || variant === 'outline') && 'bg-[#8D9AB2]',
+            variant === 'success' && 'bg-[#32D6A1]',
+            variant === 'warning' && 'bg-[#FFBF69]',
+            variant === 'danger' && 'bg-[#FF647C]',
+            variant === 'cyan' && 'bg-[#4ADFFF]',
+            variant === 'primary' && 'bg-[#8B7CFF]',
+            (!variant || variant === 'default' || variant === 'outline') && 'bg-[#94A3B8]',
           )}
           aria-hidden="true"
         />

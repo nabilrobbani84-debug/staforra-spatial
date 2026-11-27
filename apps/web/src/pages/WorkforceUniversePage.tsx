@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { RenderQualityTier, WorkforceSnapshotPayload } from '@staffora/shared';
 import { Badge, Button, Select, SpatialTabs, Tooltip } from '@/components/ui';
+import { useBlenderAssetManifest } from '@/features/spatial/assets/assetManifest';
 import {
   selectEffectiveRenderTier,
   SpatialPerformanceHud,
@@ -80,6 +81,7 @@ export function WorkforceUniversePage() {
   const effectiveTier = useSpatialStore(selectEffectiveRenderTier);
   const setQualityTier = useSpatialStore((s) => s.setQualityTier);
   const pushToast = useNotificationStore((s) => s.pushToast);
+  const blenderManifest = useBlenderAssetManifest();
 
   const [viewMode, setViewMode] = useState<'3D' | 'TABLE'>('3D');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -134,6 +136,13 @@ export function WorkforceUniversePage() {
             <Badge variant={sourceMode === 'LIVE_API' ? 'success' : 'warning'} dot>
               <Database className="h-3 w-3" />
               {sourceMode === 'LIVE_API' ? 'Live PostgreSQL Twin' : 'Instanced Scale Sandbox'}
+            </Badge>
+            <Badge variant={blenderManifest.exported ? 'cyan' : 'outline'}>
+              {blenderManifest.exported
+                ? 'Blender GLB Assets Active'
+                : employees.length <= 80
+                  ? 'PBR Articulated Avatars (Blender-Ready)'
+                  : 'InstancedMesh High-Density LOD'}
             </Badge>
           </div>
           <p className="mt-1 text-xs text-[#91A0B7]">

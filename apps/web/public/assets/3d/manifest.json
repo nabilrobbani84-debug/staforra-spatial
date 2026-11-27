@@ -1,0 +1,19 @@
+{
+  "exported": false,
+  "blenderVersion": null,
+  "generatedAt": null,
+  "pipelineCommand": "blender -b --python blender/build_all_assets.py",
+  "animations": ["Idle", "Walking", "Working", "Greeting", "Selection"],
+  "assets": {
+    "headquarters": { "url": "/assets/3d/environments/headquarters.glb", "available": false, "sizeBytes": 0 },
+    "officeEnvironment": { "url": "/assets/3d/environments/office_environment.glb", "available": false, "sizeBytes": 0 },
+    "employeeMale": { "url": "/assets/3d/characters/employee_male.glb", "available": false, "sizeBytes": 0 },
+    "employeeFemale": { "url": "/assets/3d/characters/employee_female.glb", "available": false, "sizeBytes": 0 },
+    "deptEngineering": { "url": "/assets/3d/departments/engineering.glb", "available": false, "sizeBytes": 0 },
+    "deptProduct": { "url": "/assets/3d/departments/product.glb", "available": false, "sizeBytes": 0 },
+    "deptMarketing": { "url": "/assets/3d/departments/marketing.glb", "available": false, "sizeBytes": 0 },
+    "holographicPanel": { "url": "/assets/3d/objects/holographic_panel.glb", "available": false, "sizeBytes": 0 },
+    "capacityRing": { "url": "/assets/3d/objects/capacity_ring.glb", "available": false, "sizeBytes": 0 },
+    "projectNode": { "url": "/assets/3d/objects/project_node.glb", "available": false, "sizeBytes": 0 }
+  }
+}

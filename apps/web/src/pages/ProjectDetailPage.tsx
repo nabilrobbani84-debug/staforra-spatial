@@ -91,6 +91,11 @@ export function ProjectDetailPage() {
   const [reqModalOpen, setReqModalOpen] = useState(false);
   const [validationResult, setValidationResult] = useState<ValidationResult | null>(null);
   const [allocError, setAllocError] = useState<string | null>(null);
+  const [recentSpatialLink, setRecentSpatialLink] = useState<{
+    employeeId: string;
+    employeeName: string;
+    allocationPct: number;
+  } | null>(null);
 
   const [allocForm, setAllocForm] = useState({
     employeeId: '',
@@ -183,6 +188,12 @@ export function ProjectDetailPage() {
         overrideReason: allocForm.overrideReason || null,
       }),
     onSuccess: () => {
+      const assignedEmp = employeesQuery.data?.data.find((e) => e.id === allocForm.employeeId);
+      setRecentSpatialLink({
+        employeeId: allocForm.employeeId,
+        employeeName: assignedEmp?.fullName ?? 'Employee',
+        allocationPct: Number(allocForm.allocationPct),
+      });
       void queryClient.invalidateQueries({ queryKey: ['projects', id] });
       void queryClient.invalidateQueries({ queryKey: ['overview'] });
       void queryClient.invalidateQueries({ queryKey: ['conflicts'] });
@@ -319,6 +330,24 @@ export function ProjectDetailPage() {
           )}
         </div>
       </div>
+
+      {/* Confirmed Spatial Connection Pulse (Triggered ONLY After Backend Commit) */}
+      {recentSpatialLink && (
+        <div className="glass-card rounded-2xl border border-[#32D6A1]/40 bg-[#32D6A1]/[0.07] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 text-xs">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#32D6A1] shadow-[0_0_12px_#32D6A1]" />
+            <span className="text-[#F4F7FC]">
+              <strong>Spatial Conduit Linked:</strong> {recentSpatialLink.employeeName} ({recentSpatialLink.allocationPct}%) ⟶{' '}
+              <span className="font-mono-tech text-[#4ADFFF]">{project.code}</span> confirmed by PostgreSQL.
+            </span>
+          </div>
+          <Link to="/universe">
+            <Button variant="cyan" size="sm">
+              Inspect Link in 3D Explorer →
+            </Button>
+          </Link>
+        </div>
+      )}
 
       {/* Requirements + Active Allocations */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
