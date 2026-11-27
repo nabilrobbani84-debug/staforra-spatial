@@ -1,0 +1,664 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum EmploymentStatus {
+  ACTIVE
+  ON_LEAVE
+  PROBATION
+  OFFBOARDING
+  INACTIVE
+}
+
+enum SeniorityLevel {
+  Junior
+  Mid
+  Senior
+  Staff
+  Principal
+  Director
+}
+
+enum VerificationStatus {
+  SELF_REPORTED
+  VERIFIED
+}
+
+enum LeaveType {
+  ANNUAL
+  SICK
+  PERSONAL
+  TRAINING
+  SABBATICAL
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum PriorityLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum AssignmentStatus {
+  PROPOSED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum CapacityStatusBand {
+  AVAILABLE
+  PARTIALLY_ALLOCATED
+  FULLY_ALLOCATED
+  OVERALLOCATED
+  UNAVAILABLE
+}
+
+enum ConflictType {
+  DOUBLE_BOOKING
+  OVERALLOCATED
+  INSUFFICIENT_CAPACITY
+  SKILL_MISMATCH
+  UNAVAILABLE_EMPLOYEE
+  OVERLAPPING_ASSIGNMENTS
+  SCHEDULING_CONFLICT
+}
+
+enum ConflictSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ConflictStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+enum StaffingRequestStatus {
+  DRAFT
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum ApprovalAction {
+  SUBMITTED
+  REVIEWED
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum NotificationType {
+  STAFFING_REQUEST
+  APPROVAL_STATUS
+  CAPACITY_WARNING
+  ALLOCATION_CONFLICT
+  PROJECT_CHANGE
+  EMPLOYEE_CHANGE
+  UPCOMING_END_DATE
+  SYSTEM
+}
+
+enum NotificationSeverity {
+  INFO
+  SUCCESS
+  WARNING
+  CRITICAL
+}
+
+model User {
+  id                    String     @id @default(uuid()) @db.Uuid
+  email                 String     @unique @db.VarChar(255)
+  passwordHash          String     @map("password_hash")
+  fullName              String     @map("full_name") @db.VarChar(160)
+  avatarUrl             String?    @map("avatar_url")
+  status                UserStatus @default(ACTIVE)
+  failedLoginAttempts   Int        @default(0) @map("failed_login_attempts") @db.SmallInt
+  lockedUntil           DateTime?  @map("locked_until") @db.Timestamptz(6)
+  lastLoginAt           DateTime?  @map("last_login_at") @db.Timestamptz(6)
+  preferencesJson       Json       @default("{}") @map("preferences_json")
+  notificationPrefsJson Json       @default("{\"staffingRequest\":true,\"approvalStatus\":true,\"capacityWarning\":true,\"allocationConflict\":true,\"projectChange\":true,\"employeeChange\":true,\"upcomingEndDate\":true}") @map("notification_prefs_json")
+  deletedAt             DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt             DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  userRoles               UserRole[]
+  sessions                AuthSession[]
+  employee                Employee?
+  verifiedSkills          EmployeeSkill[]     @relation("SkillVerifier")
+  createdAssignments      ProjectAssignment[] @relation("AssignmentCreator")
+  requestedStaffing       StaffingRequest[]   @relation("StaffingRequester")
+  staffingApprovals       StaffingApproval[]  @relation("ApprovalReviewer")
+  acknowledgedConflicts   ResourceConflict[]  @relation("ConflictAcknowledger")
+  notifications           Notification[]
+  activityLogs            ActivityLog[]
+  updatedSettings         OrganizationSettings[]
+
+  @@index([status])
+  @@map("users")
+}
+
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(50)
+  name        String   @db.VarChar(100)
+  description String?
+  isSystem    Boolean  @default(true) @map("is_system")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  rolePermissions RolePermission[]
+  userRoles       UserRole[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(100)
+  module      String   @db.VarChar(50)
+  description String?
+
+  rolePermissions RolePermission[]
+
+  @@index([module])
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  userId            String   @map("user_id") @db.Uuid
+  roleId            String   @map("role_id") @db.Uuid
+  scopeDepartmentId String?  @map("scope_department_id") @db.Uuid
+  assignedAt        DateTime @default(now()) @map("assigned_at") @db.Timestamptz(6)
+
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role            Role        @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  scopeDepartment Department? @relation(fields: [scopeDepartmentId], references: [id], onDelete: SetNull)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model AuthSession {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  tokenFamilyId    String    @map("token_family_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash") @db.Char(64)
+  userAgent        String?   @map("user_agent")
+  ipAddress        String?   @map("ip_address") @db.VarChar(64)
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(6)
+  consumedAt       DateTime? @map("consumed_at") @db.Timestamptz(6)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([tokenFamilyId])
+  @@index([expiresAt])
+  @@map("auth_sessions")
+}
+
+model Department {
+  id              String    @id @default(uuid()) @db.Uuid
+  code            String    @unique @db.VarChar(32)
+  name            String    @db.VarChar(120)
+  description     String?
+  leadDisplayName String    @default("Unassigned") @map("lead_display_name") @db.VarChar(120)
+  accentColor     String    @default("#43D9FF") @map("accent_color") @db.VarChar(16)
+  sectorIndex     Int       @default(0) @map("sector_index") @db.SmallInt
+  status          String    @default("ACTIVE") @db.VarChar(24)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  teams     Team[]
+  employees Employee[]
+  projects  Project[]
+  userRoles UserRole[]
+
+  @@index([status])
+  @@map("departments")
+}
+
+model Team {
+  id           String    @id @default(uuid()) @db.Uuid
+  code         String    @unique @db.VarChar(32)
+  name         String    @db.VarChar(120)
+  departmentId String    @map("department_id") @db.Uuid
+  focusArea    String    @map("focus_area") @db.VarChar(160)
+  accentColor  String    @default("#8B7CFF") @map("accent_color") @db.VarChar(16)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  employees  Employee[]
+
+  @@index([departmentId])
+  @@map("teams")
+}
+
+model Employee {
+  id                 String           @id @default(uuid()) @db.Uuid
+  employeeCode       String           @unique @map("employee_code") @db.VarChar(32)
+  userId             String?          @unique @map("user_id") @db.Uuid
+  fullName           String           @map("full_name") @db.VarChar(160)
+  email              String           @unique @db.VarChar(255)
+  position           String           @db.VarChar(120)
+  seniority          SeniorityLevel   @default(Mid)
+  employmentStatus   EmploymentStatus @default(ACTIVE) @map("employment_status")
+  departmentId       String           @map("department_id") @db.Uuid
+  teamId             String           @map("team_id") @db.Uuid
+  location           String           @default("Remote") @db.VarChar(120)
+  timezone           String           @default("UTC") @db.VarChar(64)
+  joinDate           DateTime         @map("join_date") @db.Date
+  defaultWeeklyHours Decimal          @default(40.0) @map("default_weekly_hours") @db.Decimal(5, 2)
+  bio                String?
+  deletedAt          DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user             User?                     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  department       Department                @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  team             Team                      @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  skills           EmployeeSkill[]
+  workingSchedules EmployeeWorkingSchedule[]
+  leaves           EmployeeLeave[]
+  assignments      ProjectAssignment[]
+  managedProjects  Project[]                 @relation("ProjectManager")
+  capacityRecords  CapacityRecord[]
+  conflicts        ResourceConflict[]
+  staffingRequests StaffingRequest[]         @relation("ProposedEmployee")
+
+  @@index([departmentId, employmentStatus])
+  @@index([teamId])
+  @@index([employmentStatus])
+  @@map("employees")
+}
+
+model Skill {
+  id             String   @id @default(uuid()) @db.Uuid
+  name           String   @db.VarChar(100)
+  normalizedName String   @unique @map("normalized_name") @db.VarChar(100)
+  category       String   @db.VarChar(80)
+  colorHex       String   @default("#43D9FF") @map("color_hex") @db.VarChar(16)
+  description    String?
+  isArchived     Boolean  @default(false) @map("is_archived")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  employeeSkills      EmployeeSkill[]
+  projectRequirements ProjectRequirement[]
+  staffingRequests    StaffingRequest[]
+
+  @@index([category, isArchived])
+  @@map("skills")
+}
+
+model EmployeeSkill {
+  id                 String             @id @default(uuid()) @db.Uuid
+  employeeId         String             @map("employee_id") @db.Uuid
+  skillId            String             @map("skill_id") @db.Uuid
+  proficiencyLevel   Int                @map("proficiency_level") @db.SmallInt
+  yearsExperience    Decimal            @default(1.0) @map("years_experience") @db.Decimal(4, 1)
+  isPrimary          Boolean            @default(false) @map("is_primary")
+  verificationStatus VerificationStatus @default(SELF_REPORTED) @map("verification_status")
+  verifiedByUserId   String?            @map("verified_by_user_id") @db.Uuid
+  verifiedAt         DateTime?          @map("verified_at") @db.Timestamptz(6)
+  lastUpdatedAt      DateTime           @default(now()) @map("last_updated_at") @db.Timestamptz(6)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  skill      Skill    @relation(fields: [skillId], references: [id], onDelete: Restrict)
+  verifiedBy User?    @relation("SkillVerifier", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([employeeId, skillId])
+  @@index([skillId, proficiencyLevel(sort: Desc)])
+  @@map("employee_skills")
+}
+
+model EmployeeWorkingSchedule {
+  id            String    @id @default(uuid()) @db.Uuid
+  employeeId    String    @map("employee_id") @db.Uuid
+  effectiveFrom DateTime  @map("effective_from") @db.Date
+  effectiveTo   DateTime? @map("effective_to") @db.Date
+  hoursPerWeek  Decimal   @map("hours_per_week") @db.Decimal(5, 2)
+  workDaysJson  Json      @default("[\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\"]") @map("work_days_json")
+  notes         String?
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, effectiveFrom, effectiveTo])
+  @@map("employee_working_schedules")
+}
+
+model EmployeeLeave {
+  id          String      @id @default(uuid()) @db.Uuid
+  employeeId  String      @map("employee_id") @db.Uuid
+  leaveType   LeaveType   @map("leave_type")
+  startDate   DateTime    @map("start_date") @db.Date
+  endDate     DateTime    @map("end_date") @db.Date
+  hoursPerDay Decimal     @default(8.0) @map("hours_per_day") @db.Decimal(4, 2)
+  status      LeaveStatus @default(APPROVED)
+  reason      String?
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, startDate, endDate])
+  @@index([status])
+  @@map("employee_leaves")
+}
+
+model Holiday {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String   @db.VarChar(120)
+  date          DateTime @db.Date
+  region        String   @default("GLOBAL") @db.VarChar(64)
+  hoursDeducted Decimal  @default(8.0) @map("hours_deducted") @db.Decimal(4, 2)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([name, date, region])
+  @@index([date])
+  @@map("holidays")
+}
+
+model Project {
+  id               String        @id @default(uuid()) @db.Uuid
+  code             String        @unique @db.VarChar(32)
+  name             String        @db.VarChar(160)
+  description      String?
+  clientName       String?       @map("client_name") @db.VarChar(120)
+  departmentId     String        @map("department_id") @db.Uuid
+  projectManagerId String?       @map("project_manager_id") @db.Uuid
+  status           ProjectStatus @default(PLANNING)
+  priority         PriorityLevel @default(MEDIUM)
+  accentColor      String        @default("#8B7CFF") @map("accent_color") @db.VarChar(16)
+  startDate        DateTime      @map("start_date") @db.Date
+  endDate          DateTime      @map("end_date") @db.Date
+  budgetHours      Decimal?      @map("budget_hours") @db.Decimal(10, 2)
+  version          Int           @default(1)
+  deletedAt        DateTime?     @map("deleted_at") @db.Timestamptz(6)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  department       Department           @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  projectManager   Employee?            @relation("ProjectManager", fields: [projectManagerId], references: [id], onDelete: SetNull)
+  requirements     ProjectRequirement[]
+  assignments      ProjectAssignment[]
+  staffingRequests StaffingRequest[]
+  conflicts        ResourceConflict[]
+
+  @@index([status, priority])
+  @@index([departmentId])
+  @@index([startDate, endDate])
+  @@map("projects")
+}
+
+model ProjectRequirement {
+  id                     String   @id @default(uuid()) @db.Uuid
+  projectId              String   @map("project_id") @db.Uuid
+  skillId                String   @map("skill_id") @db.Uuid
+  roleLabel              String   @map("role_label") @db.VarChar(120)
+  minProficiency         Int      @map("min_proficiency") @db.SmallInt
+  requiredHeadcount      Int      @default(1) @map("required_headcount") @db.SmallInt
+  requestedAllocationPct Int      @map("requested_allocation_pct") @db.SmallInt
+  startDate              DateTime @map("start_date") @db.Date
+  endDate                DateTime @map("end_date") @db.Date
+  isMandatory            Boolean  @default(true) @map("is_mandatory")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project          Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill            Skill               @relation(fields: [skillId], references: [id], onDelete: Restrict)
+  assignments      ProjectAssignment[]
+  staffingRequests StaffingRequest[]
+
+  @@index([projectId])
+  @@index([skillId, minProficiency])
+  @@map("project_requirements")
+}
+
+model ProjectAssignment {
+  id                    String           @id @default(uuid()) @db.Uuid
+  employeeId            String           @map("employee_id") @db.Uuid
+  projectId             String           @map("project_id") @db.Uuid
+  requirementId         String?          @map("requirement_id") @db.Uuid
+  staffingRequestId     String?          @unique @map("staffing_request_id") @db.Uuid
+  roleOnProject         String           @map("role_on_project") @db.VarChar(120)
+  allocationPct         Int              @map("allocation_pct") @db.SmallInt
+  allocatedHoursPerWeek Decimal          @map("allocated_hours_per_week") @db.Decimal(5, 2)
+  startDate             DateTime         @map("start_date") @db.Date
+  endDate               DateTime         @map("end_date") @db.Date
+  status                AssignmentStatus @default(ACTIVE)
+  overrideAuthorized    Boolean          @default(false) @map("override_authorized")
+  overrideReason        String?          @map("override_reason")
+  notes                 String?
+  createdByUserId       String?          @map("created_by_user_id") @db.Uuid
+  version               Int              @default(1)
+  createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  employee        Employee            @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  project         Project             @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  requirement     ProjectRequirement? @relation(fields: [requirementId], references: [id], onDelete: SetNull)
+  staffingRequest StaffingRequest?    @relation(fields: [staffingRequestId], references: [id], onDelete: SetNull)
+  createdBy       User?               @relation("AssignmentCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@index([employeeId, status, startDate, endDate])
+  @@index([projectId, status])
+  @@map("project_assignments")
+}
+
+model CapacityRecord {
+  id                String             @id @default(uuid()) @db.Uuid
+  employeeId        String             @map("employee_id") @db.Uuid
+  weekStartDate     DateTime           @map("week_start_date") @db.Date
+  baseCapacityHours Decimal            @map("base_capacity_hours") @db.Decimal(5, 2)
+  leaveHours        Decimal            @default(0) @map("leave_hours") @db.Decimal(5, 2)
+  holidayHours      Decimal            @default(0) @map("holiday_hours") @db.Decimal(5, 2)
+  netAvailableHours Decimal            @map("net_available_hours") @db.Decimal(5, 2)
+  allocatedHours    Decimal            @default(0) @map("allocated_hours") @db.Decimal(6, 2)
+  remainingHours    Decimal            @map("remaining_hours") @db.Decimal(6, 2)
+  utilizationPct    Decimal            @default(0) @map("utilization_pct") @db.Decimal(6, 2)
+  statusBand        CapacityStatusBand @map("status_band")
+  computedAt        DateTime           @default(now()) @map("computed_at") @db.Timestamptz(6)
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, weekStartDate])
+  @@index([weekStartDate, statusBand])
+  @@index([weekStartDate, utilizationPct(sort: Desc)])
+  @@map("capacity_records")
+}
+
+model ResourceConflict {
+  id                    String           @id @default(uuid()) @db.Uuid
+  employeeId            String           @map("employee_id") @db.Uuid
+  projectId             String?          @map("project_id") @db.Uuid
+  conflictType          ConflictType     @map("conflict_type")
+  severity              ConflictSeverity
+  status                ConflictStatus   @default(OPEN)
+  startDate             DateTime         @map("start_date") @db.Date
+  endDate               DateTime         @map("end_date") @db.Date
+  peakUtilizationPct    Decimal?         @map("peak_utilization_pct") @db.Decimal(6, 2)
+  involvedAssignmentIds String[]         @default([]) @map("involved_assignment_ids")
+  explanation           String
+  recommendedAction     String           @map("recommended_action")
+  fingerprint           String           @unique @db.VarChar(180)
+  acknowledgedByUserId  String?          @map("acknowledged_by_user_id") @db.Uuid
+  resolutionNote        String?          @map("resolution_note")
+  detectedAt            DateTime         @default(now()) @map("detected_at") @db.Timestamptz(6)
+  resolvedAt            DateTime?        @map("resolved_at") @db.Timestamptz(6)
+
+  employee       Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  project        Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  acknowledgedBy User?    @relation("ConflictAcknowledger", fields: [acknowledgedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([status, severity])
+  @@index([employeeId, status])
+  @@map("resource_conflicts")
+}
+
+model StaffingRequest {
+  id                      String                @id @default(uuid()) @db.Uuid
+  requestCode             String                @unique @map("request_code") @db.VarChar(32)
+  projectId               String                @map("project_id") @db.Uuid
+  requirementId           String?               @map("requirement_id") @db.Uuid
+  proposedEmployeeId      String                @map("proposed_employee_id") @db.Uuid
+  requestedByUserId       String                @map("requested_by_user_id") @db.Uuid
+  roleOnProject           String                @map("role_on_project") @db.VarChar(120)
+  requiredSkillId         String?               @map("required_skill_id") @db.Uuid
+  minProficiency          Int?                  @map("min_proficiency") @db.SmallInt
+  requestedAllocationPct  Int                   @map("requested_allocation_pct") @db.SmallInt
+  startDate               DateTime              @map("start_date") @db.Date
+  endDate                 DateTime              @map("end_date") @db.Date
+  justification           String
+  status                  StaffingRequestStatus @default(PENDING)
+  projectedUtilizationPct Decimal?              @map("projected_utilization_pct") @db.Decimal(6, 2)
+  validationSummaryJson   Json                  @default("{}") @map("validation_summary_json")
+  version                 Int                   @default(1)
+  createdAt               DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project          Project             @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  requirement      ProjectRequirement? @relation(fields: [requirementId], references: [id], onDelete: SetNull)
+  proposedEmployee Employee            @relation("ProposedEmployee", fields: [proposedEmployeeId], references: [id], onDelete: Restrict)
+  requestedBy      User                @relation("StaffingRequester", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  requiredSkill    Skill?              @relation(fields: [requiredSkillId], references: [id], onDelete: SetNull)
+  approvals        StaffingApproval[]
+  assignment       ProjectAssignment?
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([proposedEmployeeId, status])
+  @@index([projectId])
+  @@map("staffing_requests")
+}
+
+model StaffingApproval {
+  id                String         @id @default(uuid()) @db.Uuid
+  staffingRequestId String         @map("staffing_request_id") @db.Uuid
+  stepOrder         Int            @default(1) @map("step_order") @db.SmallInt
+  reviewerRoleCode  String         @map("reviewer_role_code") @db.VarChar(50)
+  reviewerUserId    String?        @map("reviewer_user_id") @db.Uuid
+  action            ApprovalAction
+  comment           String?
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  staffingRequest StaffingRequest @relation(fields: [staffingRequestId], references: [id], onDelete: Cascade)
+  reviewer        User?           @relation("ApprovalReviewer", fields: [reviewerUserId], references: [id], onDelete: SetNull)
+
+  @@index([staffingRequestId, createdAt])
+  @@map("staffing_approvals")
+}
+
+model Notification {
+  id              String               @id @default(uuid()) @db.Uuid
+  recipientUserId String               @map("recipient_user_id") @db.Uuid
+  type            NotificationType
+  severity        NotificationSeverity @default(INFO)
+  title           String               @db.VarChar(180)
+  message         String
+  entityType      String?              @map("entity_type") @db.VarChar(50)
+  entityId        String?              @map("entity_id") @db.VarChar(64)
+  actionUrl       String?              @map("action_url") @db.VarChar(255)
+  readAt          DateTime?            @map("read_at") @db.Timestamptz(6)
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  recipient User @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
+
+  @@index([recipientUserId, readAt, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+model ActivityLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  actorEmail  String?  @map("actor_email") @db.VarChar(255)
+  actorRole   String?  @map("actor_role") @db.VarChar(50)
+  action      String   @db.VarChar(80)
+  entityType  String   @map("entity_type") @db.VarChar(64)
+  entityId    String?  @map("entity_id") @db.VarChar(64)
+  summary     String
+  beforeState Json?    @map("before_state")
+  afterState  Json?    @map("after_state")
+  metadata    Json     @default("{}")
+  ipAddress   String?  @map("ip_address") @db.VarChar(64)
+  requestId   String   @map("request_id") @db.VarChar(64)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([entityType, entityId])
+  @@index([actorUserId])
+  @@map("activity_logs")
+}
+
+model OrganizationSettings {
+  id                            Int      @id @default(1) @db.SmallInt
+  orgName                       String   @default("Staffora Spatial Enterprise") @map("org_name") @db.VarChar(160)
+  availableMaxPct               Int      @default(40) @map("available_max_pct") @db.SmallInt
+  sufficientMaxPct              Int      @default(75) @map("sufficient_max_pct") @db.SmallInt
+  allocatedMaxPct               Int      @default(90) @map("allocated_max_pct") @db.SmallInt
+  nearingCapacityMaxPct         Int      @default(100) @map("nearing_capacity_max_pct") @db.SmallInt
+  hardCeilingPct                Int      @default(120) @map("hard_ceiling_pct") @db.SmallInt
+  allowOverAllocationWithPolicy Boolean  @default(true) @map("allow_over_allocation_with_policy")
+  defaultWeeklyHours            Decimal  @default(40.0) @map("default_weekly_hours") @db.Decimal(5, 2)
+  approvalSlaHours              Int      @default(48) @map("approval_sla_hours") @db.SmallInt
+  updatedByUserId               String?  @map("updated_by_user_id") @db.Uuid
+  updatedAt                     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  updatedBy User? @relation(fields: [updatedByUserId], references: [id], onDelete: SetNull)
+
+  @@map("organization_settings")
+}

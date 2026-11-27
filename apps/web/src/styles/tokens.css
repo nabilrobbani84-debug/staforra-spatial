@@ -1,0 +1,67 @@
+:root {
+  /* Palette — Dark Futuristic Enterprise */
+  --bg-canvas: #080d18;
+  --bg-elevated: #101827;
+  --bg-surface: #162235;
+  --bg-surface-hover: #1d2c44;
+  --bg-surface-active: #243654;
+
+  /* Luminous Enterprise Accents */
+  --accent-primary: #8b7cff;
+  --accent-primary-hover: #9f92ff;
+  --accent-primary-muted: rgba(139, 124, 255, 0.16);
+  --accent-secondary: #43d9ff;
+  --accent-secondary-hover: #6de3ff;
+  --accent-secondary-muted: rgba(67, 217, 255, 0.14);
+
+  /* Semantic Telemetry Status */
+  --status-success: #31d6a0;
+  --status-success-muted: rgba(49, 214, 160, 0.15);
+  --status-warning: #ffbe5c;
+  --status-warning-muted: rgba(255, 190, 92, 0.16);
+  --status-danger: #ff647c;
+  --status-danger-muted: rgba(255, 100, 124, 0.16);
+
+  /* Typography Ink Hierarchy */
+  --text-primary: #f4f7fc;
+  --text-secondary: #91a0b7;
+  --text-muted: #64748b;
+
+  /* Hairline & Luminous Borders */
+  --border-subtle: rgba(148, 163, 204, 0.14);
+  --border-strong: rgba(148, 163, 204, 0.28);
+  --border-luminous: rgba(139, 124, 255, 0.46);
+  --border-cyan: rgba(67, 217, 255, 0.38);
+
+  /* Elevation & Atmospheric Shadows */
+  --shadow-card: 0 10px 32px rgba(2, 6, 18, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-overlay: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(67, 217, 255, 0.14);
+  --shadow-glow-primary: 0 0 26px rgba(139, 124, 255, 0.34);
+  --shadow-glow-cyan: 0 0 22px rgba(67, 217, 255, 0.26);
+
+  /* Typography Families */
+  --font-sans: 'Inter', 'Manrope', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spatial Layout Metrics */
+  --sidebar-width-expanded: 260px;
+  --sidebar-width-collapsed: 72px;
+  --topbar-height: 60px;
+  --mobile-nav-height: 64px;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  /* Motion Timing */
+  --ease-enterprise: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-high-contrast='true'] {
+  --border-subtle: rgba(173, 189, 230, 0.28);
+  --border-strong: rgba(173, 189, 230, 0.48);
+  --text-secondary: #b8c5dc;
+  --text-muted: #91a0b7;
+}
