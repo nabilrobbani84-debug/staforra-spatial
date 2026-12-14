@@ -28,6 +28,7 @@ import {
 import type { WorkforceDepartmentRecord } from '@staffora/shared';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { useWorkforceStore } from '@/stores/workforceStore';
+import { IS_STATIC_PREVIEW } from '@/lib/api';
 import { useRealtimeConnected } from '@/lib/realtime';
 import { useDigitalTwinStore } from '../stores/digitalTwinStore';
 import type {
@@ -177,7 +178,11 @@ export function DigitalTwinHud({
                     <span className="dt-live-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
                     <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-sky-400" />
                   </span>
-                  {sourceMode === 'LIVE_API' ? 'LIVE 3D TWIN' : 'SCALE BENCH'}
+                  {sourceMode === 'LIVE_API'
+                    ? 'LIVE 3D TWIN'
+                    : IS_STATIC_PREVIEW
+                      ? 'FIREBASE PREVIEW'
+                      : 'SCALE BENCH'}
                 </span>
               </div>
               <div className="mt-0.5 flex items-center gap-2 text-[10.5px] text-slate-400">

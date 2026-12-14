@@ -8,6 +8,7 @@
     "dev:web": "pnpm --filter @staffora/web dev",
     "dev:api": "pnpm --filter @staffora/api dev",
     "build": "pnpm --filter @staffora/api build && pnpm --filter @staffora/web build",
+    "deploy:firebase": "pnpm --filter @staffora/web build:firebase && firebase deploy --only hosting",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm --filter @staffora/api test && pnpm --filter @staffora/web test",
     "db:migrate": "pnpm --filter @staffora/api prisma:migrate",

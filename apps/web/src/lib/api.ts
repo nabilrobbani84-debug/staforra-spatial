@@ -32,6 +32,8 @@ export function bindApiAuthHandlers(getter: TokenGetter, refresher: TokenRefresh
 }
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? '';
+export const IS_STATIC_PREVIEW =
+  import.meta.env.VITE_STATIC_PREVIEW === 'true' && API_BASE.trim().length === 0;
 
 async function parseJsonSafe(res: Response) {
   const text = await res.text();
@@ -47,6 +49,11 @@ export async function apiRequest<T>(
   path: string,
   options: RequestInit & { skipAuthRefresh?: boolean } = {},
 ): Promise<T> {
+  if (IS_STATIC_PREVIEW) {
+    const { handleStaticPreviewRequest } = await import('./staticPreviewApi');
+    return handleStaticPreviewRequest<T>(path, (options.method ?? 'GET').toUpperCase(), options.body);
+  }
+
   const { skipAuthRefresh, headers: customHeaders, ...rest } = options;
 
   const doFetch = async (token: string | null) => {
@@ -103,6 +110,22 @@ export const api = {
   delete: <T>(path: string) => apiRequest<T>(path, { method: 'DELETE' }),
 
   async downloadCsv(path: string, filename: string): Promise<void> {
+    if (IS_STATIC_PREVIEW) {
+      const { buildStaticPreviewCsv } = await import('./staticPreviewApi');
+      const report = new URL(path, 'https://preview.local').searchParams.get('report') ?? 'workforce';
+      const csv = buildStaticPreviewCsv(report);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      return;
+    }
+
     const token = getTokenFn();
     const res = await fetch(`${API_BASE}${path}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},

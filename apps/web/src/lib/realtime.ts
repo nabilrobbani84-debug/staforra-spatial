@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import type { QueryClient } from '@tanstack/react-query';
+import { IS_STATIC_PREVIEW } from '@/lib/api';
 import { useNotificationStore } from '@/stores/notificationStore';
 
 let socket: Socket | null = null;
@@ -38,6 +39,10 @@ export function registerSpatialRefreshHandler(fn: () => void) {
 
 export function connectRealtime(accessToken: string, queryClient: QueryClient) {
   disconnectRealtime();
+  if (IS_STATIC_PREVIEW) {
+    setConnectedState(false);
+    return;
+  }
 
   socket = io('/ws/workforce', {
     path: '/socket.io',

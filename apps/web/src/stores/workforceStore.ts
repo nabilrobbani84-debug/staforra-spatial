@@ -159,7 +159,7 @@ export const useWorkforceStore = create<WorkforceStoreState>((set, get) => ({
       const thresholds = snap.thresholds ?? get().thresholds;
       const employees = hydrateEmployees(snap.employees, snap.allocations, snap.projects, thresholds);
       set({
-        sourceMode: 'LIVE_API',
+        sourceMode: snap.sourceMode ?? 'LIVE_API',
         scalePreset: 'STANDARD',
         loadingLive: false,
         liveError: null,

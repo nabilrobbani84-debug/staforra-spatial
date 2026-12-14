@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { ArrowRight, KeyRound, Layers, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { Badge, Button, Input } from '@/components/ui';
-import { ApiError } from '@/lib/api';
+import { ApiError, IS_STATIC_PREVIEW } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 
@@ -130,8 +130,10 @@ export function LoginPage() {
         <div className="lg:col-span-6">
           <div className="glass-overlay rounded-2xl p-6 sm:p-8 space-y-6">
             <div>
-              <Badge variant="cyan" dot>
-                JWT + Rotating HttpOnly Cookie Auth
+              <Badge variant={IS_STATIC_PREVIEW ? 'warning' : 'cyan'} dot>
+                {IS_STATIC_PREVIEW
+                  ? 'Firebase Hosting Interactive Preview (Client Sandbox)'
+                  : 'JWT + Rotating HttpOnly Cookie Auth'}
               </Badge>
               <h2 className="mt-3 text-xl font-bold text-[#F4F7FC]">Sign in to Staforra Spatial</h2>
               <p className="mt-1 text-xs text-[#91A0B7]">

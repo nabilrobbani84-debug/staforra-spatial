@@ -14,6 +14,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { IS_STATIC_PREVIEW } from '@/lib/api';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { useWorkforceStore } from '@/stores/workforceStore';
 import { useDigitalTwinStore } from '../stores/digitalTwinStore';
@@ -313,7 +314,7 @@ export function DigitalTwinInspector({ model }: DigitalTwinInspectorProps) {
           </button>
         </div>
 
-        {sourceMode === 'LIVE_API' && (
+        {(sourceMode === 'LIVE_API' || IS_STATIC_PREVIEW) && (
           <Link
             to={`/employees/${emp.id}`}
             className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-400/40 hover:bg-white/10 hover:text-white"

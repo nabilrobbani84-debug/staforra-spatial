@@ -7,6 +7,7 @@ import { getEaseTransition } from '@/lib/motion/presets';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
 import { useAppStore } from '@/stores/appStore';
 import { useAuthStore } from '@/stores/authStore';
+import { IS_STATIC_PREVIEW } from '@/lib/api';
 import { cn } from '@/lib/cn';
 
 const SECTION_LABELS: readonly { key: NavSection; title: string }[] = [
@@ -145,13 +146,17 @@ function SidebarContent({
         <div className="border-t border-[rgba(148,163,204,0.12)] p-3">
           <div className="rounded-[var(--radius-md)] border border-[rgba(148,163,204,0.14)] bg-[#101827]/90 p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-[#F4F7FC]">Live PostgreSQL</span>
-              <Badge variant="success" dot>
-                Connected
+              <span className="text-[11px] font-semibold text-[#F4F7FC]">
+                {IS_STATIC_PREVIEW ? 'Firebase Preview' : 'Live PostgreSQL'}
+              </span>
+              <Badge variant={IS_STATIC_PREVIEW ? 'cyan' : 'success'} dot>
+                {IS_STATIC_PREVIEW ? 'Sandbox' : 'Connected'}
               </Badge>
             </div>
             <p className="mt-1 text-[11px] leading-relaxed text-[#91A0B7]">
-              Real-time Socket.IO &amp; transactional capacity engine active.
+              {IS_STATIC_PREVIEW
+                ? 'Interactive Firebase Hosting preview (client sandbox dataset).'
+                : 'Real-time Socket.IO & transactional capacity engine active.'}
             </p>
           </div>
         </div>

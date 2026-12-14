@@ -38,6 +38,7 @@ import {
   WorkforceUniverseViewport,
 } from '@/features/workforce-universe';
 import { PageTransition } from '@/lib/motion/PageTransition';
+import { IS_STATIC_PREVIEW } from '@/lib/api';
 import { WORKLOAD_VISUAL_META } from '@/services/workforce/workforceClassifier';
 import { useNotificationStore } from '@/stores/notificationStore';
 import {
@@ -178,7 +179,11 @@ export function WorkforceUniversePage() {
           </h1>
           <Badge variant={sourceMode === 'LIVE_API' ? 'success' : 'warning'} dot>
             <Database className="h-3 w-3" />
-            {sourceMode === 'LIVE_API' ? 'Live PostgreSQL' : 'Scale Bench'}
+            {sourceMode === 'LIVE_API'
+              ? 'Live PostgreSQL'
+              : IS_STATIC_PREVIEW
+                ? 'Firebase Preview Sandbox'
+                : 'Scale Bench'}
           </Badge>
           <Badge variant="cyan" className="hidden xl:inline-flex">
             {viewMode === 'ARCHITECTURAL' ? (
@@ -470,7 +475,7 @@ export function WorkforceUniversePage() {
                           >
                             Focus 3D
                           </Button>
-                          {sourceMode === 'LIVE_API' && (
+                          {(sourceMode === 'LIVE_API' || IS_STATIC_PREVIEW) && (
                             <Link to={`/employees/${emp.id}`}>
                               <Button variant="ghost" size="sm">
                                 Profile
