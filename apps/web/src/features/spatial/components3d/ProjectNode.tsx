@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
+import { CanvasBadgeSprite } from './CanvasBadgeSprite';
 
 interface ProjectNodeProps {
   code: string;
@@ -91,20 +91,13 @@ export function ProjectNode({
       </mesh>
 
       {showLabel && (
-        <Html
-          position={[0, 1.55, 0]}
-          center
-          distanceFactor={42}
-          zIndexRange={[8, 0]}
-          style={{ pointerEvents: 'none' }}
-        >
-          <div className="glass-panel whitespace-nowrap rounded-md px-2 py-0.5 font-mono-tech text-[9px] text-[#F4F7FC] shadow-lg">
-            <span style={{ color: accentColor }} className="font-semibold">
-              {code}
-            </span>
-            <span className="ml-1.5 text-[#94A3B8]">({allocatedEmployeeCount})</span>
-          </div>
-        </Html>
+        <CanvasBadgeSprite
+          position={[0, 1.65, 0]}
+          label={code}
+          subLabel={`${allocatedEmployeeCount} assigned`}
+          accentColor={accentColor}
+          scale={[2.6, 0.65, 1]}
+        />
       )}
     </group>
   );

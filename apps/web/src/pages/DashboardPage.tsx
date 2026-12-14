@@ -25,13 +25,14 @@ import {
   YAxis,
 } from 'recharts';
 import { Badge, Button, DataCard, ErrorState, OrbitalSpinner, Select, Skeleton } from '@/components/ui';
-import { generateCalibrationDataset } from '@/features/spatial';
+import { buildDigitalTwinModel } from '@/features/digital-twin/adapters/spatialBuildingAdapter';
 import { api } from '@/lib/api';
 import { PageTransition } from '@/lib/motion/PageTransition';
+import { useWorkforceStore } from '@/stores/workforceStore';
 
-const LazySpatialViewport = lazy(async () => {
-  const mod = await import('@/features/spatial/components/SpatialViewport');
-  return { default: mod.SpatialViewport };
+const LazyDigitalTwinPreview = lazy(async () => {
+  const mod = await import('@/features/digital-twin/components/DigitalTwinViewport');
+  return { default: mod.DigitalTwinViewport };
 });
 
 function AnimatedNumber({ value, suffix = '' }: { value: number; suffix?: string }) {
@@ -125,7 +126,29 @@ interface OverviewPayload {
 export function DashboardPage() {
   const [departmentId, setDepartmentId] = useState('ALL');
   const [projectId, setProjectId] = useState('ALL');
-  const previewDataset = useMemo(() => generateCalibrationDataset(96), []);
+
+  const departments = useWorkforceStore((s) => s.departments);
+  const teams = useWorkforceStore((s) => s.teams);
+  const projects = useWorkforceStore((s) => s.projects);
+  const employees = useWorkforceStore((s) => s.employees);
+  const allocations = useWorkforceStore((s) => s.allocations);
+  const fetchLiveSnapshot = useWorkforceStore((s) => s.fetchLiveSnapshot);
+
+  useEffect(() => {
+    void fetchLiveSnapshot();
+  }, [fetchLiveSnapshot]);
+
+  const previewTwinModel = useMemo(
+    () =>
+      buildDigitalTwinModel({
+        departments,
+        teams,
+        projects,
+        employees,
+        allocations,
+      }),
+    [departments, teams, projects, employees, allocations],
+  );
 
   const deptsQuery = useQuery({
     queryKey: ['departments', 'filter'],
@@ -388,11 +411,19 @@ export function DashboardPage() {
                 <Suspense
                   fallback={
                     <div className="flex h-full items-center justify-center bg-[#080D18]">
-                      <OrbitalSpinner label="Loading 3D preview…" />
+                      <OrbitalSpinner label="Loading 3-Floor Digital Twin…" />
                     </div>
                   }
                 >
-                  <LazySpatialViewport dataset={previewDataset} />
+                  <LazyDigitalTwinPreview
+                    model={previewTwinModel}
+                    departments={departments}
+                    isFullscreen={false}
+                    onToggleFullscreen={() => {}}
+                    onSyncLive={() => void fetchLiveSnapshot()}
+                    loadingLive={false}
+                    compact
+                  />
                 </Suspense>
               </div>
             </DataCard>

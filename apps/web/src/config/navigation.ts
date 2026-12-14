@@ -196,8 +196,8 @@ export function findNavByPath(pathname: string): NavItemConfig | undefined {
 }
 
 export const SHELL_BRAND = {
-  name: 'STAFFORA',
+  name: 'STAFORRA',
   subName: 'SPATIAL',
-  version: 'v1.0 • Enterprise 3D',
+  version: 'v2.0 • 3D Digital Twin',
   icon: Layers,
 } as const;

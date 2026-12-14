@@ -48,7 +48,7 @@ export function RegisterPage() {
               <Layers className="h-5 w-5" />
             </div>
             <span className="text-sm font-extrabold tracking-[0.06em]">
-              STAFFORA <span className="text-[#43D9FF]">SPATIAL</span>
+              STAFORRA <span className="text-[#43D9FF]">SPATIAL</span>
             </span>
           </Link>
           <Badge variant="outline">Employee Role</Badge>

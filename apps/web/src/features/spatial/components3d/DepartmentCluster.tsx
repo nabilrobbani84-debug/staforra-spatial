@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { Html } from '@react-three/drei';
+import { CanvasBadgeSprite } from './CanvasBadgeSprite';
 
 interface DepartmentClusterProps {
   id: string;
@@ -119,24 +119,13 @@ export function DepartmentCluster({
 
       {/* Crisp Minimalist Floating Department Telemetry Pill */}
       {showLabel && !dimmed && (
-        <Html
-          position={[0, 0.48, -radius - 0.85]}
-          center
-          distanceFactor={38}
-          zIndexRange={[10, 0]}
-          style={{ pointerEvents: 'none' }}
-        >
-          <div className="glass-panel whitespace-nowrap rounded-lg px-2.5 py-1 text-[10px] font-medium text-[#F4F7FC] shadow-xl">
-            <span
-              className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle"
-              style={{ backgroundColor: accentColor, boxShadow: `0 0 8px ${accentColor}` }}
-            />
-            <span className="font-semibold tracking-tight">{name}</span>
-            <span className="font-mono-tech ml-2 text-[#94A3B8]">
-              {employeeCount}p • {avgWorkloadPct}%
-            </span>
-          </div>
-        </Html>
+        <CanvasBadgeSprite
+          position={[0, 0.72, -radius - 0.85]}
+          label={name}
+          subLabel={`${employeeCount}p • ${avgWorkloadPct}% load`}
+          accentColor={accentColor}
+          scale={[3.8, 0.95, 1]}
+        />
       )}
     </group>
   );

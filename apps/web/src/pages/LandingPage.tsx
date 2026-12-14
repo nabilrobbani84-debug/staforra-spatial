@@ -90,7 +90,7 @@ export function LandingPage() {
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-sm font-extrabold tracking-[0.08em]">STAFFORA</span>
+                <span className="text-sm font-extrabold tracking-[0.08em]">STAFORRA</span>
                 <span className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] text-[#4ADFFF]">
                   SPATIAL
                 </span>
@@ -492,7 +492,7 @@ export function LandingPage() {
       </section>
 
       <footer className="border-t border-white/[0.08] py-7 text-center text-xs text-[#64748B]">
-        STAFFORA SPATIAL — 3D Workforce Intelligence &amp; Resource Allocation Platform
+        STAFORRA SPATIAL — Enterprise 3D Workforce Intelligence &amp; Spatial Digital Twin Platform
       </footer>
     </div>
   );

@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { Router, type Response } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { env } from '../../config/env.js';
 import { recordActivityLog } from '../../lib/audit.js';
@@ -22,21 +22,27 @@ function hashToken(raw: string): string {
   return crypto.createHash('sha256').update(raw).digest('hex');
 }
 
-function setRefreshCookie(res: Response, rawToken: string) {
+function shouldUseSecureCookie(req: Request): boolean {
+  if (env.COOKIE_SECURE === 'true') return true;
+  if (env.COOKIE_SECURE === 'false') return false;
+  return req.secure || req.get('x-forwarded-proto') === 'https';
+}
+
+function setRefreshCookie(req: Request, res: Response, rawToken: string) {
   res.cookie(REFRESH_COOKIE_NAME, rawToken, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: env.NODE_ENV === 'production',
+    secure: shouldUseSecureCookie(req),
     path: '/api/auth',
     maxAge: env.JWT_REFRESH_TTL_DAYS * 24 * 60 * 60 * 1000,
   });
 }
 
-function clearRefreshCookie(res: Response) {
+function clearRefreshCookie(req: Request, res: Response) {
   res.clearCookie(REFRESH_COOKIE_NAME, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: env.NODE_ENV === 'production',
+    secure: shouldUseSecureCookie(req),
     path: '/api/auth',
   });
 }
@@ -128,7 +134,7 @@ authRouter.post(
       requestId: req.requestId,
     });
 
-    setRefreshCookie(res, rawRefresh);
+    setRefreshCookie(req, res, rawRefresh);
     return res.status(201).json({
       data: {
         user: {
@@ -209,7 +215,7 @@ authRouter.post(
       requestId: req.requestId,
     });
 
-    setRefreshCookie(res, rawRefresh);
+    setRefreshCookie(req, res, rawRefresh);
     return res.json({
       data: {
         user: {
@@ -241,7 +247,7 @@ authRouter.post(
     const tokenHash = hashToken(rawCookie);
     const session = await prisma.authSession.findUnique({ where: { refreshTokenHash: tokenHash } });
     if (!session) {
-      clearRefreshCookie(res);
+      clearRefreshCookie(req, res);
       throw Errors.unauthorized('Refresh session not found.');
     }
 
@@ -251,12 +257,12 @@ authRouter.post(
         where: { tokenFamilyId: session.tokenFamilyId, revokedAt: null },
         data: { revokedAt: new Date() },
       });
-      clearRefreshCookie(res);
+      clearRefreshCookie(req, res);
       throw Errors.unauthorized('Refresh token reuse detected. Session family revoked.');
     }
 
     if (session.expiresAt < new Date()) {
-      clearRefreshCookie(res);
+      clearRefreshCookie(req, res);
       throw Errors.unauthorized('Refresh session expired.');
     }
 
@@ -267,7 +273,7 @@ authRouter.post(
 
     const user = await prisma.user.findUnique({ where: { id: session.userId } });
     if (!user || user.status !== 'ACTIVE') {
-      clearRefreshCookie(res);
+      clearRefreshCookie(req, res);
       throw Errors.unauthorized('Account inactive.');
     }
 
@@ -278,7 +284,7 @@ authRouter.post(
       session.tokenFamilyId,
     );
 
-    setRefreshCookie(res, rawRefresh);
+    setRefreshCookie(req, res, rawRefresh);
     return res.json({
       data: {
         user: {
@@ -309,7 +315,7 @@ authRouter.post(
         data: { revokedAt: new Date() },
       });
     }
-    clearRefreshCookie(res);
+    clearRefreshCookie(req, res);
     return res.json({
       data: { loggedOut: true },
       meta: { requestId: req.requestId, timestamp: new Date().toISOString() },
@@ -325,7 +331,7 @@ authRouter.post(
       where: { userId: req.principal.userId, revokedAt: null },
       data: { revokedAt: new Date() },
     });
-    clearRefreshCookie(res);
+    clearRefreshCookie(req, res);
     return res.json({
       data: { revokedAll: true },
       meta: { requestId: req.requestId, timestamp: new Date().toISOString() },

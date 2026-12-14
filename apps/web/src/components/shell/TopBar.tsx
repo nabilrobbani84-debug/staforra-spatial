@@ -15,7 +15,7 @@ export function TopBar() {
   const currentNav = findNavByPath(location.pathname);
 
   const breadcrumbItems = [
-    { label: 'Staffora Spatial', to: '/dashboard' },
+    { label: 'Staforra Spatial', to: '/dashboard' },
     ...(currentNav ? [{ label: currentNav.label }] : [{ label: 'Workspace' }]),
   ];
 

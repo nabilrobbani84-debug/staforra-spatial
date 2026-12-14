@@ -21,7 +21,7 @@ export function initRealtimeServer(httpServer: HttpServer): SocketIOServer {
   const io = new SocketIOServer(httpServer, {
     path: '/socket.io',
     cors: {
-      origin: env.corsOriginList,
+      origin: env.corsOriginList.includes('*') ? true : env.corsOriginList,
       credentials: true,
     },
   });

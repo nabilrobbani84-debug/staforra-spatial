@@ -1,9 +1,36 @@
+import { useSyncExternalStore } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import type { QueryClient } from '@tanstack/react-query';
 import { useNotificationStore } from '@/stores/notificationStore';
 
 let socket: Socket | null = null;
 let onSpatialRefreshCallback: (() => void) | null = null;
+let connectedSnapshot = false;
+const connectionListeners = new Set<() => void>();
+
+function notifyConnectionListeners() {
+  connectionListeners.forEach((listener) => listener());
+}
+
+function setConnectedState(next: boolean) {
+  if (connectedSnapshot !== next) {
+    connectedSnapshot = next;
+    notifyConnectionListeners();
+  }
+}
+
+export function useRealtimeConnected(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      connectionListeners.add(listener);
+      return () => {
+        connectionListeners.delete(listener);
+      };
+    },
+    () => connectedSnapshot,
+    () => false,
+  );
+}
 
 export function registerSpatialRefreshHandler(fn: () => void) {
   onSpatialRefreshCallback = fn;
@@ -19,6 +46,10 @@ export function connectRealtime(accessToken: string, queryClient: QueryClient) {
     reconnectionAttempts: 6,
     reconnectionDelay: 2000,
   });
+
+  socket.on('connect', () => setConnectedState(true));
+  socket.on('disconnect', () => setConnectedState(false));
+  socket.on('connect_error', () => setConnectedState(false));
 
   const invalidateCore = () => {
     void queryClient.invalidateQueries({ queryKey: ['overview'] });
@@ -53,19 +84,29 @@ export function connectRealtime(accessToken: string, queryClient: QueryClient) {
   socket.on('staffing.approved', () => {
     invalidateCore();
   });
-  socket.on('notification.created', (payload: { notification?: { title?: string; message?: string; severity?: 'INFO' | 'SUCCESS' | 'WARNING' | 'CRITICAL'; actionUrl?: string } }) => {
-    void queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    if (payload?.notification) {
-      useNotificationStore.getState().pushToast({
-        title: payload.notification.title ?? 'Workforce Update',
-        description: payload.notification.message,
-        severity: payload.notification.severity ?? 'INFO',
-        category: 'SYSTEM',
-        actionPath: payload.notification.actionUrl,
-        recordInCenter: false,
-      });
-    }
-  });
+  socket.on(
+    'notification.created',
+    (payload: {
+      notification?: {
+        title?: string;
+        message?: string;
+        severity?: 'INFO' | 'SUCCESS' | 'WARNING' | 'CRITICAL';
+        actionUrl?: string;
+      };
+    }) => {
+      void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      if (payload?.notification) {
+        useNotificationStore.getState().pushToast({
+          title: payload.notification.title ?? 'Workforce Update',
+          description: payload.notification.message,
+          severity: payload.notification.severity ?? 'INFO',
+          category: 'SYSTEM',
+          actionPath: payload.notification.actionUrl,
+          recordInCenter: false,
+        });
+      }
+    },
+  );
 }
 
 export function disconnectRealtime() {
@@ -74,6 +115,7 @@ export function disconnectRealtime() {
     socket.disconnect();
     socket = null;
   }
+  setConnectedState(false);
 }
 
 export function isRealtimeConnected(): boolean {

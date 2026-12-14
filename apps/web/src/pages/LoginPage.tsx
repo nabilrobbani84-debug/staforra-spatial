@@ -79,7 +79,7 @@ export function LoginPage() {
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-base font-extrabold tracking-[0.06em]">STAFFORA</span>
+                <span className="text-base font-extrabold tracking-[0.06em]">STAFORRA</span>
                 <span className="font-mono-tech text-xs font-semibold text-[#43D9FF]">SPATIAL</span>
               </div>
               <p className="text-[11px] text-[#91A0B7]">3D Workforce Intelligence Command Center</p>
@@ -133,7 +133,7 @@ export function LoginPage() {
               <Badge variant="cyan" dot>
                 JWT + Rotating HttpOnly Cookie Auth
               </Badge>
-              <h2 className="mt-3 text-xl font-bold text-[#F4F7FC]">Sign in to Staffora Spatial</h2>
+              <h2 className="mt-3 text-xl font-bold text-[#F4F7FC]">Sign in to Staforra Spatial</h2>
               <p className="mt-1 text-xs text-[#91A0B7]">
                 Enter your enterprise credentials or select a seeded RBAC persona on the left.
               </p>

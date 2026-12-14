@@ -24,7 +24,7 @@ export function AppShell() {
         <div className="flex xl:hidden items-center border-b border-[rgba(148,163,204,0.1)] bg-[#0A101E]/75 px-4 py-2">
           <Breadcrumb
             items={[
-              { label: 'Staffora', to: '/dashboard' },
+              { label: 'Staforra', to: '/dashboard' },
               { label: currentNav?.label ?? 'Workspace' },
             ]}
           />

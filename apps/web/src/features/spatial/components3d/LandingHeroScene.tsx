@@ -1,7 +1,7 @@
 import { Suspense, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows, Environment, Html, Lightformer, OrbitControls } from '@react-three/drei';
+import { ContactShadows, Environment, Lightformer, OrbitControls } from '@react-three/drei';
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import { OrbitalSpinner } from '@/components/ui';
 import { SpatialHorizonGrid } from '../objects/SpatialHorizonGrid';
@@ -82,13 +82,9 @@ function CinematicHeroCamera({
 function HeroMiniatureWorld({
   scrollProgress,
   reducedMotion,
-  activeHotspot,
-  onSelectHotspot,
 }: {
   scrollProgress: number;
   reducedMotion: boolean;
-  activeHotspot: HeroHotspot | null;
-  onSelectHotspot: (h: HeroHotspot | null) => void;
 }) {
   const arcs: ConnectionArcDescriptor[] = useMemo(
     () => [
@@ -172,8 +168,8 @@ function HeroMiniatureWorld({
       <EmployeeAvatar employeeId="hero-e7" position={[1.1, 0.04, -7.4]} rotationY={-0.3} scale={0.78} accentColor="#4ADFFF" skillColor="#4ADFFF" utilizationPct={35} variant="female" animationState="Idle" reducedMotion={reducedMotion} />
 
       {/* Floating Project Constellations & Holographic Telemetry Panels */}
-      <ProjectNode code="PRJ-ORION" name="Orion Spatial Twin" accentColor="#4ADFFF" position={[-5.6, 5.6, 2.1]} allocatedEmployeeCount={6} reducedMotion={reducedMotion} />
-      <ProjectNode code="PRJ-HELIOS" name="Helios Workforce AI" accentColor="#8B7CFF" position={[5.4, 5.8, -4.6]} allocatedEmployeeCount={5} reducedMotion={reducedMotion} />
+      <ProjectNode code="PRJ-ORION" name="Orion Spatial Twin" accentColor="#4ADFFF" position={[-5.6, 5.6, 2.1]} allocatedEmployeeCount={6} showLabel={false} reducedMotion={reducedMotion} />
+      <ProjectNode code="PRJ-HELIOS" name="Helios Workforce AI" accentColor="#8B7CFF" position={[5.4, 5.8, -4.6]} allocatedEmployeeCount={5} showLabel={false} reducedMotion={reducedMotion} />
 
       <HolographicPanel
         position={[4.6, 4.4, 4.6]}
@@ -195,26 +191,6 @@ function HeroMiniatureWorld({
       />
 
       <WorkforceConnection arcs={arcs} opacity={0.55} reducedMotion={reducedMotion} />
-
-      {/* Interactive 3D Hotspots */}
-      {HERO_HOTSPOTS.map((hs) => {
-        const isOpen = activeHotspot?.id === hs.id;
-        return (
-          <Html key={hs.id} position={hs.position} center zIndexRange={[20, 0]}>
-            <button
-              type="button"
-              onClick={() => onSelectHotspot(isOpen ? null : hs)}
-              className="group flex items-center gap-1.5 rounded-full border border-white/20 bg-[#0D1422]/88 px-2.5 py-1 text-[10px] font-medium text-[#F4F7FC] backdrop-blur-md shadow-lg transition-all hover:scale-105 hover:border-[#4ADFFF] cursor-pointer"
-            >
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: hs.accent, boxShadow: `0 0 10px ${hs.accent}` }}
-              />
-              <span className="whitespace-nowrap">{hs.label}</span>
-            </button>
-          </Html>
-        );
-      })}
 
       <OrbitControls
         enableZoom={false}
@@ -262,15 +238,38 @@ export function LandingHeroScene({
           <HeroMiniatureWorld
             scrollProgress={scrollProgress}
             reducedMotion={reducedMotion}
-            activeHotspot={activeHotspot}
-            onSelectHotspot={setActiveHotspot}
           />
         </Canvas>
       </Suspense>
 
+      {/* Interactive Hotspot Pills (Rendered safely in DOM overlay outside Canvas) */}
+      <div className="absolute bottom-3.5 left-3.5 right-3.5 z-20 flex flex-wrap items-center gap-1.5">
+        {HERO_HOTSPOTS.map((hs) => {
+          const isOpen = activeHotspot?.id === hs.id;
+          return (
+            <button
+              key={hs.id}
+              type="button"
+              onClick={() => setActiveHotspot(isOpen ? null : hs)}
+              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-medium backdrop-blur-md shadow-lg transition-all cursor-pointer ${
+                isOpen
+                  ? 'border-[#4ADFFF] bg-[#0D1422]/95 text-white'
+                  : 'border-white/18 bg-[#0D1422]/80 text-[#CBD5E8] hover:border-[#4ADFFF]/65 hover:text-white'
+              }`}
+            >
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: hs.accent, boxShadow: `0 0 8px ${hs.accent}` }}
+              />
+              <span className="whitespace-nowrap">{hs.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Active Hotspot Detail Overlay */}
       {activeHotspot && (
-        <div className="glass-overlay absolute bottom-4 right-4 z-20 max-w-xs rounded-2xl p-4 space-y-1.5">
+        <div className="glass-overlay absolute bottom-14 right-3.5 z-20 max-w-xs rounded-2xl p-4 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[#F4F7FC]">{activeHotspot.label}</span>
             <button
